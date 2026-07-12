@@ -26,8 +26,45 @@ const counts = computed(() =>
   })),
 )
 
+const defaultCleaningMethods: Record<ContaminationCategory, string> = {
+  loose_debris: 'Brush or blow',
+  fibres: 'Brush or tweeze',
+  surface_residue: 'Wipe with microfiber',
+  sticky_contamination: 'Carefully alcohol-wipe',
+  foreign_object: 'Manually remove',
+}
+
+function summarizeRegions(regions: string[]): string {
+  const text = regions.join(' ').toLowerCase()
+  const summary: string[] = []
+
+  if (text.includes('upper') || text.includes('frame')) summary.push('upper frame')
+  if (text.includes('function')) summary.push('function-row gaps')
+  if (text.includes('number')) summary.push('number-row gaps')
+  if (text.includes('right')) summary.push('right-side gaps')
+  if (text.includes('left')) summary.push('left-side gaps')
+  if (text.includes('lower')) summary.push('lower key gaps')
+  if (text.includes('spacebar')) summary.push('spacebar')
+  if (text.includes('home')) summary.push('home row')
+  if (text.includes('arrow')) summary.push('arrow-key area')
+
+  return Array.from(new Set(summary)).slice(0, 3).join(', ') || 'marked regions'
+}
+
 const cleaningMethods = computed(() =>
-  Array.from(new Set(props.detections.map((detection) => detection.cleaning_method))),
+  categories
+    .map((category) => {
+      const targets = props.detections
+        .filter((detection) => detection.category === category)
+        .map((detection) => detection.cleaning_target)
+
+      return {
+        category,
+        method: defaultCleaningMethods[category],
+        regions: summarizeRegions(Array.from(new Set(targets))),
+      }
+    })
+    .filter((item) => item.regions.length > 0),
 )
 </script>
 
@@ -46,8 +83,8 @@ const cleaningMethods = computed(() =>
     <section class="rounded-md border border-mint bg-white p-5">
       <p class="text-sm font-semibold uppercase tracking-wide text-moss">Cleaning methods</p>
       <ul class="mt-4 grid gap-2 text-sm text-ink">
-        <li v-for="method in cleaningMethods" :key="method" class="rounded-md bg-white">
-          {{ method }}
+        <li v-for="item in cleaningMethods" :key="item.category" class="rounded-md bg-white">
+          {{ item.method }}: {{ item.regions }}.
         </li>
         <li v-if="cleaningMethods.length === 0" class="text-moss">No cleaning action needed from this scan.</li>
       </ul>

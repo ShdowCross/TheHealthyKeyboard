@@ -67,6 +67,14 @@ export const categoryLabels: Record<ContaminationCategory, string> = {
   foreign_object: 'Foreign object',
 }
 
+export const categoryCleaningMinutes: Record<ContaminationCategory, number> = {
+  loose_debris: 1,
+  fibres: 1,
+  surface_residue: 1,
+  sticky_contamination: 2,
+  foreign_object: 1,
+}
+
 export function calculateHealthScore(detections: Detection[]): number {
   const contaminationPoints = detections.reduce(
     (total, detection) =>
@@ -75,6 +83,15 @@ export function calculateHealthScore(detections: Detection[]): number {
   )
 
   return Math.max(0, 100 - contaminationPoints * 2)
+}
+
+export function calculateEstimatedCleaningMinutes(detections: Detection[]): number {
+  const categories = new Set(detections.map((detection) => detection.category))
+
+  return Array.from(categories).reduce(
+    (total, category) => total + categoryCleaningMinutes[category],
+    0,
+  )
 }
 
 export function getHealthLabel(score: number): string {

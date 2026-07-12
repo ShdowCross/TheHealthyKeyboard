@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { calculateHealthScore, getHealthLabel, type Detection } from '../types/analysis'
+import {
+  calculateEstimatedCleaningMinutes,
+  calculateHealthScore,
+  getHealthLabel,
+  type Detection,
+} from '../types/analysis'
 
 const detection = (category: Detection['category'], severity: Detection['severity']): Detection => ({
   id: `${category}-${severity}`,
@@ -43,5 +48,16 @@ describe('health scoring', () => {
     expect(getHealthLabel(60)).toBe('Needs Cleaning')
     expect(getHealthLabel(30)).toBe('Poor')
     expect(getHealthLabel(10)).toBe('Critical')
+  })
+
+  it('estimates cleaning time once per contamination category', () => {
+    expect(
+      calculateEstimatedCleaningMinutes([
+        detection('loose_debris', 1),
+        detection('loose_debris', 2),
+        detection('surface_residue', 1),
+        detection('sticky_contamination', 1),
+      ]),
+    ).toBe(4)
   })
 })

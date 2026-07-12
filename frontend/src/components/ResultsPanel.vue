@@ -4,6 +4,7 @@ import DetectionOverlay from './DetectionOverlay.vue'
 import DetectionSummary from './DetectionSummary.vue'
 import HealthScore from './HealthScore.vue'
 import {
+  calculateEstimatedCleaningMinutes,
   calculateHealthScore,
   getHealthLabel,
   type AnalysisResponse,
@@ -20,6 +21,9 @@ const emit = defineEmits<{
 
 const score = computed(() => calculateHealthScore(props.analysis.detections))
 const label = computed(() => getHealthLabel(score.value))
+const estimatedCleaningMinutes = computed(() =>
+  calculateEstimatedCleaningMinutes(props.analysis.detections),
+)
 const formattedResponse = computed(() => JSON.stringify(props.analysis, null, 2))
 </script>
 
@@ -39,7 +43,7 @@ const formattedResponse = computed(() => JSON.stringify(props.analysis, null, 2)
           </p>
           <p>
             <span class="font-semibold">Estimated cleaning:</span>
-            {{ analysis.assessment.estimated_cleaning_time_minutes }} min
+            {{ estimatedCleaningMinutes }} min
           </p>
           <p class="text-moss">{{ analysis.assessment.overall_recommendation }}</p>
         </div>

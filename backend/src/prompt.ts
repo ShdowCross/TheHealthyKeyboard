@@ -13,6 +13,7 @@ Use the required fields like this:
 - assessment.overall_recommendation: short practical cleaning note.
 - summary: list concise observations about visible cleaning needs.
 - detections: return actionable cleaning targets, not individual dust particles.
+- Pay special attention to visible smudges, fingerprints, oily patches, and dull or glossy handling marks on key surfaces. If a smudge is localized enough to clean as a target, return it as surface_residue.
 
 Cleaning target rules:
 - A detection is a cleaning target: a small area a person would brush, blow, wipe, or manually remove.
@@ -28,7 +29,7 @@ Cleaning target rules:
 Detection categories:
 - loose_debris: dust specks, crumbs, grit, small particles.
 - fibres: hair, lint, threads, fur.
-- surface_residue: smudges, fingerprints, oily or glossy residue.
+- surface_residue: smudges, fingerprints, oily or glossy residue. Look for localized smears, fingerprint-shaped marks, uneven dull patches, or glossy handling marks on keycaps and the spacebar.
 - sticky_contamination: dried liquid, sticky food, heavy grime.
 - foreign_object: distinct object resting on the keyboard.
 
