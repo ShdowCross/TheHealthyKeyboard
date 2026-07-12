@@ -9,10 +9,10 @@ export const boundingBoxSchema = z
   })
 
 const detectionBoundingBoxSchema = boundingBoxSchema.superRefine((box, ctx) => {
-  if (box.width > 0.28 || box.height > 0.22) {
+  if (box.width > 0.34 || box.height > 0.24) {
     ctx.addIssue({
       code: z.ZodIssueCode.custom,
-      message: 'detection bounding boxes must be tight local regions, not broad keyboard areas',
+      message: 'cleaning target boxes must be local actionable areas, not broad keyboard regions',
     })
   }
 })
@@ -67,6 +67,7 @@ export const analysisResponseSchema = z
         confidence: z.number().min(0).max(1),
         severity: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4)]),
         visibility: z.enum(['clear', 'partial', 'ambiguous']),
+        cleaning_target: z.string().min(1),
         cleaning_method: z.string().min(1),
         reason: z.string().min(1),
         evidence: z.string().min(1),
@@ -94,21 +95,6 @@ export const analysisResponseSchema = z
       }
       ids.add(detection.id)
 
-      const keyboard = analysis.keyboard.bounding_box
-      const box = detection.bounding_box
-      const outsideKeyboard =
-        box.x < keyboard.x ||
-        box.y < keyboard.y ||
-        box.x + box.width > keyboard.x + keyboard.width ||
-        box.y + box.height > keyboard.y + keyboard.height
-
-      if (analysis.keyboard.detected && outsideKeyboard) {
-        ctx.addIssue({
-          code: z.ZodIssueCode.custom,
-          message: 'detection bounding boxes must remain inside the keyboard bounding box',
-          path: ['detections', index, 'bounding_box'],
-        })
-      }
     })
   })
 
@@ -174,6 +160,7 @@ export const analysisJsonSchema = {
           'confidence',
           'severity',
           'visibility',
+          'cleaning_target',
           'cleaning_method',
           'reason',
           'evidence',
@@ -194,6 +181,7 @@ export const analysisJsonSchema = {
           confidence: { type: 'number', minimum: 0, maximum: 1 },
           severity: { type: 'integer', enum: [1, 2, 3, 4] },
           visibility: { type: 'string', enum: ['clear', 'partial', 'ambiguous'] },
+          cleaning_target: { type: 'string' },
           cleaning_method: { type: 'string' },
           reason: { type: 'string' },
           evidence: { type: 'string' },
@@ -221,8 +209,8 @@ export const analysisJsonSchema = {
       properties: {
         x: { type: 'number', minimum: 0, maximum: 1 },
         y: { type: 'number', minimum: 0, maximum: 1 },
-        width: { type: 'number', exclusiveMinimum: 0, maximum: 0.28 },
-        height: { type: 'number', exclusiveMinimum: 0, maximum: 0.22 },
+        width: { type: 'number', exclusiveMinimum: 0, maximum: 0.34 },
+        height: { type: 'number', exclusiveMinimum: 0, maximum: 0.24 },
       },
     },
   },

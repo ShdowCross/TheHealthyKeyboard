@@ -55,13 +55,50 @@ ${JSON.stringify(keyboardBox)}
 You will only receive images cropped from inside this boundary. Do not analyze or mention anything outside the provided crop images.`
 }
 
+function clamp(value: number, min: number, max: number): number {
+  return Math.min(max, Math.max(min, value))
+}
+
+function normalizeBox(box: BoundingBox): BoundingBox {
+  const x = clamp(box.x, 0, 1)
+  const y = clamp(box.y, 0, 1)
+  const width = clamp(box.width, 0, 1 - x)
+  const height = clamp(box.height, 0, 1 - y)
+
+  return { x, y, width, height }
+}
+
+function normalizeCandidateResponse(value: unknown): unknown {
+  if (!value || typeof value !== 'object') {
+    return value
+  }
+
+  const candidate = value as {
+    keyboard?: { bounding_box?: BoundingBox }
+    detections?: Array<{ bounding_box?: BoundingBox }>
+  }
+
+  if (candidate.keyboard?.bounding_box) {
+    candidate.keyboard.bounding_box = normalizeBox(candidate.keyboard.bounding_box)
+  }
+
+  if (Array.isArray(candidate.detections)) {
+    candidate.detections = candidate.detections.map((detection) => ({
+      ...detection,
+      bounding_box: detection.bounding_box ? normalizeBox(detection.bounding_box) : detection.bounding_box,
+    }))
+  }
+
+  return candidate
+}
+
 function remapBoxFromCrop(box: BoundingBox, keyboardBox: BoundingBox): BoundingBox {
-  return {
+  return normalizeBox({
     x: keyboardBox.x + box.x * keyboardBox.width,
     y: keyboardBox.y + box.y * keyboardBox.height,
     width: box.width * keyboardBox.width,
     height: box.height * keyboardBox.height,
-  }
+  })
 }
 
 function remapAnalysisFromCrop(analysis: AnalysisResponse, keyboardBox: BoundingBox): AnalysisResponse {
@@ -69,7 +106,7 @@ function remapAnalysisFromCrop(analysis: AnalysisResponse, keyboardBox: Bounding
     ...analysis,
     keyboard: {
       ...analysis.keyboard,
-      bounding_box: remapBoxFromCrop(analysis.keyboard.bounding_box, keyboardBox),
+      bounding_box: keyboardBox,
     },
     detections: analysis.detections.map((detection) => ({
       ...detection,
@@ -87,14 +124,15 @@ function parseOpenAIJson(text: string): AnalysisResponse {
     throw apiError(502, 'invalid_ai_json', 'OpenAI returned invalid JSON.')
   }
 
-  const result = analysisResponseSchema.safeParse(parsed)
+  const normalized = normalizeCandidateResponse(parsed)
+  const result = analysisResponseSchema.safeParse(normalized)
   if (!result.success) {
     throw apiError(502, 'invalid_ai_response', 'OpenAI returned a response outside the expected contract.', {
       issues: result.error.issues.map((issue) => ({
         path: issue.path.join('.'),
         message: issue.message,
       })),
-      returned: parsed,
+      returned: normalized,
     })
   }
 

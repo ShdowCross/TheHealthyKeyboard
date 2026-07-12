@@ -22,6 +22,7 @@ export interface Detection {
   confidence: number
   severity: 1 | 2 | 3 | 4
   visibility: DetectionVisibility
+  cleaning_target: string
   cleaning_method: string
   reason: string
   evidence: string

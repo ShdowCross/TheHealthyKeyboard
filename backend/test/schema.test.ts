@@ -32,6 +32,7 @@ const validResponse = {
       confidence: 0.8,
       severity: 2,
       visibility: 'clear',
+      cleaning_target: 'Number row gaps',
       cleaning_method: 'Compressed air or soft brush',
       reason: 'Loose debris detected.',
       evidence: 'Small crumbs are visible between keys.',
@@ -82,10 +83,19 @@ describe('analysisResponseSchema', () => {
     expect(analysisResponseSchema.safeParse(response).success).toBe(true)
   })
 
-  it('rejects broad detection boxes that cover large keyboard areas', () => {
+  it('rejects broad target boxes that cover large keyboard areas', () => {
     const response = structuredClone(validResponse)
     response.detections[0].bounding_box.width = 0.4
 
     expect(analysisResponseSchema.safeParse(response).success).toBe(false)
+  })
+
+  it('does not compare detections against a model-narrowed keyboard box in crop mode', () => {
+    const response = structuredClone(validResponse)
+    response.keyboard.bounding_box.y = 0.3
+    response.keyboard.bounding_box.height = 0.4
+    response.detections[0].bounding_box.y = 0.1
+
+    expect(analysisResponseSchema.safeParse(response).success).toBe(true)
   })
 })
