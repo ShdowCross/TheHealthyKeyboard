@@ -110,10 +110,10 @@ const groupedTargets = computed(() =>
 </script>
 
 <template>
-  <div class="grid min-w-0 gap-4">
-    <section class="min-w-0 rounded-md border border-mint bg-white p-4 sm:p-5">
+  <div class="grid h-full min-h-0 min-w-0 gap-4">
+    <section class="grid min-h-0 min-w-0 grid-rows-[auto_minmax(0,1fr)] rounded-md border border-mint bg-white p-4 sm:p-5">
       <p class="text-sm font-semibold uppercase tracking-wide text-moss">Cleaning targets</p>
-      <div class="mt-4 grid gap-3">
+      <div class="mt-4 grid max-h-[28rem] gap-3 overflow-auto pr-1 xl:max-h-none">
         <details
           v-for="item in groupedTargets"
           :key="item.category"
@@ -135,7 +135,7 @@ const groupedTargets = computed(() =>
             <span class="rounded-sm px-2 py-1 text-sm font-bold" :class="categoryStyles[item.category].count">{{ item.count }}</span>
           </summary>
 
-          <ul class="grid gap-2 border-t border-mint bg-white p-3 text-sm text-ink">
+          <ul class="grid max-h-60 gap-2 overflow-auto border-t border-mint bg-white p-3 pr-2 text-sm text-ink xl:max-h-72">
             <li
               v-for="detection in item.detections"
               :key="detection.id"

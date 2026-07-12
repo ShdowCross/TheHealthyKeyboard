@@ -154,12 +154,12 @@ watch(
 
 <template>
   <div class="min-w-0 overflow-hidden rounded-md border border-mint bg-white">
-    <div class="flex max-h-[62vh] min-h-64 items-center justify-center overflow-auto bg-ink/5 p-2 sm:max-h-[68vh] sm:p-3">
+    <div class="flex max-h-[62vh] min-h-64 items-center justify-center overflow-auto bg-ink/5 p-2 sm:max-h-[68vh] sm:p-3 xl:max-h-[calc(100vh-23rem)]">
       <img
         v-if="frozenImageUrl"
         :src="frozenImageUrl"
         alt="Analyzed keyboard with generated annotations"
-        class="block max-h-[calc(62vh-1rem)] w-auto max-w-full sm:max-h-[calc(68vh-1.5rem)]"
+        class="block max-h-[calc(62vh-1rem)] w-auto max-w-full sm:max-h-[calc(68vh-1.5rem)] xl:max-h-[calc(100vh-24.5rem)]"
       />
 
       <div v-else ref="captureRoot" class="relative inline-block max-w-full">
@@ -167,7 +167,7 @@ watch(
           ref="sourceImage"
           :src="imageUrl"
           alt="Analyzed keyboard"
-          class="block max-h-[calc(62vh-1rem)] w-auto max-w-full sm:max-h-[calc(68vh-1.5rem)]"
+          class="block max-h-[calc(62vh-1rem)] w-auto max-w-full sm:max-h-[calc(68vh-1.5rem)] xl:max-h-[calc(100vh-24.5rem)]"
           @load="freezeOverlay"
         />
 
