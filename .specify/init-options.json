@@ -1,0 +1,9 @@
+{
+  "ai": "codex",
+  "branch_numbering": "sequential",
+  "context_file": "AGENTS.md",
+  "here": true,
+  "integration": "speckit",
+  "script": "sh",
+  "speckit_version": "0.8.6.dev0"
+}

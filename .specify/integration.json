@@ -1,0 +1,16 @@
+{
+  "version": "0.8.6.dev0",
+  "integration_state_schema": 1,
+  "installed_integrations": [
+    "speckit"
+  ],
+  "integration_settings": {
+    "speckit": {
+      "script": "sh",
+      "parsed_options": {},
+      "invoke_separator": "."
+    }
+  },
+  "integration": "speckit",
+  "default_integration": "speckit"
+}
