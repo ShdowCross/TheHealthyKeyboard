@@ -100,14 +100,14 @@ onBeforeUnmount(clearObjectUrl)
 </script>
 
 <template>
-  <main class="min-h-screen bg-[#f5f7f2] px-4 py-6 sm:px-6 lg:px-8">
-    <div class="mx-auto grid max-w-7xl gap-6">
-      <header class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
+  <main class="min-h-screen overflow-x-hidden bg-[#f5f7f2] px-3 py-4 sm:px-6 sm:py-6 lg:px-8">
+    <div class="mx-auto grid w-full max-w-7xl gap-5 sm:gap-6">
+      <header class="grid min-w-0 gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(16rem,26rem)] sm:items-end sm:justify-between">
+        <div class="min-w-0">
           <p class="text-sm font-bold uppercase tracking-wide text-clay">Local prototype</p>
-          <h1 class="mt-2 text-4xl font-black text-ink sm:text-5xl">Keyboard Health Check</h1>
+          <h1 class="mt-2 text-3xl font-black leading-tight text-ink sm:text-5xl">Keyboard Health Check</h1>
         </div>
-        <p class="max-w-md text-sm text-moss">
+        <p class="text-sm text-moss sm:text-right">
           Upload or capture a keyboard photo, then review visible contamination with
           normalized overlays and a frontend-calculated health score.
         </p>
@@ -136,12 +136,12 @@ onBeforeUnmount(clearObjectUrl)
         @reset="reset"
       />
 
-      <section v-else class="rounded-md border border-clay/40 bg-white p-6">
+      <section v-else class="min-w-0 rounded-md border border-clay/40 bg-white p-4 sm:p-6">
         <p class="text-sm font-semibold uppercase tracking-wide text-clay">Try again</p>
         <h2 class="mt-2 text-2xl font-bold text-ink">{{ errorMessage }}</h2>
-        <section class="mt-5 rounded-md border border-mint bg-white p-5">
+        <section class="mt-5 min-w-0 rounded-md border border-mint bg-white p-4 sm:p-5">
           <p class="text-sm font-semibold uppercase tracking-wide text-moss">Returned value</p>
-          <pre class="mt-4 min-h-32 overflow-auto rounded-md bg-ink p-4 text-xs leading-relaxed text-mint">{{ errorReturnValue }}</pre>
+          <pre class="mt-4 min-h-32 max-w-full whitespace-pre-wrap break-words rounded-md bg-ink p-4 text-xs leading-relaxed text-mint">{{ errorReturnValue }}</pre>
         </section>
         <div class="mt-5 flex flex-col gap-3 sm:flex-row">
           <button class="rounded-md bg-ink px-4 py-3 font-semibold text-white hover:bg-moss" @click="reset">

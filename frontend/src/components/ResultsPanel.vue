@@ -28,13 +28,13 @@ const formattedResponse = computed(() => JSON.stringify(props.analysis, null, 2)
 </script>
 
 <template>
-  <section class="grid gap-5 xl:grid-cols-[minmax(0,1fr)_22rem]">
-    <DetectionOverlay :image-url="imageUrl" :analysis="analysis" />
+  <section class="grid min-w-0 gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(20rem,22rem)]">
+    <DetectionOverlay :image-url="imageUrl" :analysis="analysis" class="min-w-0 xl:col-start-1 xl:row-start-1" />
 
-    <aside class="grid content-start gap-4">
+    <aside class="grid min-w-0 content-start gap-4 md:grid-cols-2 xl:col-start-2 xl:row-span-3 xl:row-start-1 xl:grid-cols-1">
       <HealthScore :score="score" :label="label" />
 
-      <section class="rounded-md border border-mint bg-white p-5">
+      <section class="min-w-0 rounded-md border border-mint bg-white p-4 sm:p-5">
         <p class="text-sm font-semibold uppercase tracking-wide text-moss">Assessment</p>
         <div class="mt-4 grid gap-3 text-sm text-ink">
           <p>
@@ -49,7 +49,7 @@ const formattedResponse = computed(() => JSON.stringify(props.analysis, null, 2)
         </div>
       </section>
 
-      <section class="rounded-md border border-mint bg-white p-5">
+      <section class="min-w-0 rounded-md border border-mint bg-white p-4 sm:p-5">
         <p class="text-sm font-semibold uppercase tracking-wide text-moss">Summary</p>
         <ul class="mt-4 grid gap-2 text-sm text-ink">
           <li v-for="line in analysis.summary" :key="line">{{ line }}</li>
@@ -57,16 +57,16 @@ const formattedResponse = computed(() => JSON.stringify(props.analysis, null, 2)
         <p class="mt-4 text-sm text-moss">{{ analysis.image_quality.notes }}</p>
       </section>
 
-      <DetectionSummary :detections="analysis.detections" />
-
-      <section class="rounded-md border border-mint bg-white p-5">
-        <p class="text-sm font-semibold uppercase tracking-wide text-moss">OpenAI response</p>
-        <pre class="mt-4 max-h-96 overflow-auto rounded-md bg-ink p-4 text-xs leading-relaxed text-mint">{{ formattedResponse }}</pre>
-      </section>
-
-      <button class="rounded-md bg-ink px-4 py-3 font-semibold text-white hover:bg-moss" @click="emit('reset')">
+      <button class="rounded-md bg-ink px-4 py-3 font-semibold text-white hover:bg-moss md:col-span-2 xl:col-span-1" @click="emit('reset')">
         Scan another keyboard
       </button>
     </aside>
+
+    <DetectionSummary :detections="analysis.detections" class="min-w-0 xl:col-start-1 xl:row-start-2" />
+
+    <section class="min-w-0 rounded-md border border-mint bg-white p-4 sm:p-5 xl:col-start-1 xl:row-start-3">
+      <p class="text-sm font-semibold uppercase tracking-wide text-moss">OpenAI response</p>
+      <pre class="mt-4 max-h-80 max-w-full overflow-auto whitespace-pre-wrap break-words rounded-md bg-ink p-4 text-xs leading-relaxed text-mint sm:max-h-96">{{ formattedResponse }}</pre>
+    </section>
   </section>
 </template>

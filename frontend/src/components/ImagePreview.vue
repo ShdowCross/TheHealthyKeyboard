@@ -131,10 +131,11 @@ function startDrag(event: PointerEvent, mode: DragMode) {
 </script>
 
 <template>
-  <section class="grid gap-5 lg:grid-cols-[minmax(0,1fr)_18rem]">
-    <div class="overflow-hidden rounded-md border border-mint bg-white">
-      <div ref="frameRef" class="relative select-none bg-ink/5">
-        <img :src="imageUrl" :alt="filename" class="max-h-[68vh] w-full object-contain" />
+  <section class="grid min-w-0 gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(16rem,18rem)]">
+    <div class="min-w-0 overflow-hidden rounded-md border border-mint bg-white">
+      <div class="flex max-h-[62vh] min-h-64 items-center justify-center overflow-auto bg-ink/5 p-2 sm:max-h-[68vh] sm:p-3">
+        <div ref="frameRef" class="relative inline-block max-w-full select-none">
+          <img :src="imageUrl" :alt="filename" class="block max-h-[calc(62vh-1rem)] w-auto max-w-full sm:max-h-[calc(68vh-1.5rem)]" />
         <button
           class="absolute cursor-move touch-none border-2 border-citrus bg-citrus/15 text-left shadow-[0_0_0_1px_rgba(23,33,27,0.25)]"
           :style="{
@@ -164,10 +165,11 @@ function startDrag(event: PointerEvent, mode: DragMode) {
           />
         </button>
       </div>
+      </div>
     </div>
 
-    <aside class="flex flex-col justify-between rounded-md border border-mint bg-white p-5">
-      <div>
+    <aside class="flex min-w-0 flex-col justify-between rounded-md border border-mint bg-white p-4 sm:p-5">
+      <div class="min-w-0">
         <p class="text-sm font-semibold uppercase tracking-wide text-moss">Preview</p>
         <h2 class="mt-2 break-words text-2xl font-bold text-ink">{{ filename }}</h2>
         <p class="mt-3 text-sm text-moss">
@@ -180,21 +182,21 @@ function startDrag(event: PointerEvent, mode: DragMode) {
         <div class="grid gap-2">
           <div class="grid grid-cols-3 gap-2">
             <span />
-            <button class="rounded-md border border-moss px-3 py-2 font-semibold text-ink hover:bg-mint" type="button" @click="nudge(0, -0.01)">
+            <button class="min-h-11 rounded-md border border-moss px-2 py-2 text-sm font-semibold text-ink hover:bg-mint sm:px-3 sm:text-base" type="button" @click="nudge(0, -0.01)">
               Up
             </button>
             <span />
-            <button class="rounded-md border border-moss px-3 py-2 font-semibold text-ink hover:bg-mint" type="button" @click="nudge(-0.01, 0)">
+            <button class="min-h-11 rounded-md border border-moss px-2 py-2 text-sm font-semibold text-ink hover:bg-mint sm:px-3 sm:text-base" type="button" @click="nudge(-0.01, 0)">
               Left
             </button>
-            <button class="rounded-md border border-moss px-3 py-2 font-semibold text-ink hover:bg-mint" type="button" @click="resetBox">
+            <button class="min-h-11 rounded-md border border-moss px-2 py-2 text-sm font-semibold text-ink hover:bg-mint sm:px-3 sm:text-base" type="button" @click="resetBox">
               Reset
             </button>
-            <button class="rounded-md border border-moss px-3 py-2 font-semibold text-ink hover:bg-mint" type="button" @click="nudge(0.01, 0)">
+            <button class="min-h-11 rounded-md border border-moss px-2 py-2 text-sm font-semibold text-ink hover:bg-mint sm:px-3 sm:text-base" type="button" @click="nudge(0.01, 0)">
               Right
             </button>
             <span />
-            <button class="rounded-md border border-moss px-3 py-2 font-semibold text-ink hover:bg-mint" type="button" @click="nudge(0, 0.01)">
+            <button class="min-h-11 rounded-md border border-moss px-2 py-2 text-sm font-semibold text-ink hover:bg-mint sm:px-3 sm:text-base" type="button" @click="nudge(0, 0.01)">
               Down
             </button>
             <span />
