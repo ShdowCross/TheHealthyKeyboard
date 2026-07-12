@@ -6,8 +6,10 @@ const detection = (category: Detection['category'], severity: Detection['severit
   category,
   confidence: 0.9,
   severity,
+  visibility: 'clear',
   cleaning_method: 'Clean',
-  description: 'Visible contamination',
+  reason: 'Visible contamination detected.',
+  evidence: 'A localized visible mark supports this detection.',
   bounding_box: {
     x: 0.1,
     y: 0.1,

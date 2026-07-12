@@ -14,8 +14,8 @@ The backend protects the OpenAI API key and relays image-analysis requests throu
 ### IV. Minimal Vue and Express
 Use Vue 3, Vite, TypeScript, Composition API, `<script setup>`, Tailwind CSS, native file/camera inputs, Express, TypeScript, Multer memory storage, dotenv, the official OpenAI SDK, and Zod. Avoid frameworks and libraries outside the stated MVP stack unless they materially reduce risk.
 
-### V. Demonstrable Before Real AI
-The frontend must remain demonstrable with a mocked analysis response so upload, preview, overlays, health score, summaries, and recommendations can be shown even if the AI API is unavailable.
+### V. Real Analysis Only
+The frontend must analyze images through the local backend and OpenAI path. Do not keep a canned sample analysis response in the product flow; local demos require the backend and configured OpenAI credentials.
 
 ### VI. Visual Proof Over Dashboards
 The annotated result image is the main experience. The interface must clearly show that the system found the keyboard, inspected specific regions, classified visible contamination, and produced useful cleaning actions.

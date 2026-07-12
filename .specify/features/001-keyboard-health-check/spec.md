@@ -23,18 +23,18 @@ A user can take or upload a keyboard photograph, see the selected image, and cho
 
 ---
 
-### User Story 2 - Demonstrate Analysis With Mock Data (Priority: P1)
+### User Story 2 - Analyze With OpenAI Data (Priority: P1)
 
-A user can analyze the previewed image using a mocked response and see keyboard and contamination overlays, score, grade, summaries, counts, and cleaning methods.
+A user can analyze the previewed image through the local backend and see keyboard and contamination overlays, score, grade, summaries, counts, and cleaning methods.
 
-**Why this priority**: The hackathon prototype must demonstrate the full product experience even when AI access fails or is unavailable.
+**Why this priority**: The prototype must demonstrate the real image-analysis path rather than a canned result.
 
-**Independent Test**: Enable mock analysis, upload an image, click analyze, and verify overlays and calculated health score render without backend credentials.
+**Independent Test**: Run frontend and backend with `OPENAI_API_KEY`, upload an image, click analyze, and verify overlays and calculated health score render from the backend response.
 
 **Acceptance Scenarios**:
 
-1. **Given** a previewed image, **When** mock analysis completes, **Then** the app displays the results state with one keyboard boundary and one box per detection.
-2. **Given** mocked detections, **When** results render, **Then** the frontend calculates the health score using category weight multiplied by severity and maps it to the correct health label.
+1. **Given** a previewed image, **When** backend analysis completes, **Then** the app displays the results state with one keyboard boundary and one box per detection.
+2. **Given** returned detections, **When** results render, **Then** the frontend calculates the health score using category weight multiplied by severity and maps it to the correct health label.
 3. **Given** results are displayed, **When** the user selects scan another keyboard, **Then** the app resets to landing state.
 
 ---
@@ -62,7 +62,7 @@ A user gets clear feedback when the image is unusable or a keyboard cannot be de
 
 **Why this priority**: The prototype must feel reliable when image quality or subject matter is poor.
 
-**Independent Test**: Use a backend or mock response with `image_quality.usable: false` or `keyboard.detected: false` and verify the app shows the correct error state.
+**Independent Test**: Use a backend response with `image_quality.usable: false` or `keyboard.detected: false` and verify the app shows the correct error state.
 
 **Acceptance Scenarios**:
 
@@ -92,7 +92,7 @@ A user gets clear feedback when the image is unusable or a keyboard cannot be de
 - **FR-005**: System MUST preview the selected image before analysis.
 - **FR-006**: System MUST provide analyze and replace image actions in preview state.
 - **FR-007**: System MUST disable duplicate submissions while analyzing.
-- **FR-008**: System MUST keep a mocked analysis path available for development and demos.
+- **FR-008**: System MUST use the backend/OpenAI analysis path only and MUST NOT keep a canned sample analysis path in the product flow.
 - **FR-009**: System MUST call `POST http://localhost:3000/api/analyze` with multipart field `image` for real analysis.
 - **FR-010**: Backend MUST expose `GET /health` returning `{ "status": "ok" }`.
 - **FR-011**: Backend MUST receive uploaded images in memory and never write them to disk.
@@ -125,7 +125,7 @@ A user gets clear feedback when the image is unusable or a keyboard cannot be de
 ### Measurable Outcomes
 
 - **SC-001**: A user can upload or capture an image and reach preview state in under 10 seconds on a local dev machine.
-- **SC-002**: Mock analysis can render a complete results screen without an AI key.
+- **SC-002**: Backend analysis can render a complete results screen when `OPENAI_API_KEY` is configured.
 - **SC-003**: Backend accepts a valid image upload and returns a contract-compliant JSON response when AI analysis succeeds.
 - **SC-004**: The displayed health score exactly matches the specified formula for every returned detection set.
 - **SC-005**: Overlay boxes stay aligned with the displayed image across mobile and desktop viewport widths.

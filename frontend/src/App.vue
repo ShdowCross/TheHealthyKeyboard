@@ -6,7 +6,7 @@ import ImagePreview from './components/ImagePreview.vue'
 import ImageUploader from './components/ImageUploader.vue'
 import ResultsPanel from './components/ResultsPanel.vue'
 import { analyzeImage } from './services/analysisApi'
-import type { AnalysisResponse } from './types/analysis'
+import type { AnalysisResponse, BoundingBox } from './types/analysis'
 
 type AppState = 'landing' | 'preview' | 'analyzing' | 'results' | 'error'
 
@@ -17,6 +17,12 @@ const selectedFile = ref<File | null>(null)
 const imageUrl = ref<string | null>(null)
 const analysis = ref<AnalysisResponse | null>(null)
 const errorMessage = ref('')
+const keyboardBox = ref<BoundingBox>({
+  x: 0.08,
+  y: 0.18,
+  width: 0.84,
+  height: 0.58,
+})
 
 const canShowResults = computed(
   () => state.value === 'results' && imageUrl.value && analysis.value,
@@ -33,6 +39,7 @@ function selectImage(file: File) {
   if (!supportedTypes.includes(file.type)) {
     selectedFile.value = null
     analysis.value = null
+    keyboardBox.value = { x: 0.08, y: 0.18, width: 0.84, height: 0.58 }
     clearObjectUrl()
     errorMessage.value = 'Please choose a JPEG, PNG, or WebP keyboard photo.'
     state.value = 'error'
@@ -43,6 +50,7 @@ function selectImage(file: File) {
   selectedFile.value = file
   analysis.value = null
   errorMessage.value = ''
+  keyboardBox.value = { x: 0.08, y: 0.18, width: 0.84, height: 0.58 }
   imageUrl.value = URL.createObjectURL(file)
   state.value = 'preview'
 }
@@ -54,7 +62,7 @@ async function runAnalysis() {
   errorMessage.value = ''
 
   try {
-    const result = await analyzeImage(selectedFile.value)
+    const result = await analyzeImage(selectedFile.value, keyboardBox.value)
 
     if (!result.image_quality.usable) {
       throw new Error(result.image_quality.notes || 'The image is not usable for analysis.')
@@ -77,6 +85,7 @@ function reset() {
   selectedFile.value = null
   analysis.value = null
   errorMessage.value = ''
+  keyboardBox.value = { x: 0.08, y: 0.18, width: 0.84, height: 0.58 }
   clearObjectUrl()
   state.value = 'landing'
 }
@@ -107,6 +116,7 @@ onBeforeUnmount(clearObjectUrl)
         v-else-if="state === 'preview' && imageUrl && selectedFile"
         :image-url="imageUrl"
         :filename="selectedFile.name"
+        v-model:keyboard-box="keyboardBox"
         @analyze="runAnalysis"
         @replace="reset"
       />

@@ -3,6 +3,11 @@ export type ContaminationCategory =
   | 'fibres'
   | 'surface_residue'
   | 'sticky_contamination'
+  | 'foreign_object'
+
+export type DetectionVisibility = 'clear' | 'partial' | 'ambiguous'
+
+export type ContaminationLevel = 'None' | 'Light' | 'Moderate' | 'Heavy'
 
 export interface BoundingBox {
   x: number
@@ -16,8 +21,10 @@ export interface Detection {
   category: ContaminationCategory
   confidence: number
   severity: 1 | 2 | 3 | 4
+  visibility: DetectionVisibility
   cleaning_method: string
-  description: string
+  reason: string
+  evidence: string
   bounding_box: BoundingBox
 }
 
@@ -33,6 +40,11 @@ export interface AnalysisResponse {
     orientation: 'landscape' | 'portrait'
     coverage_percent: number
     bounding_box: BoundingBox
+  }
+  assessment: {
+    contamination_level: ContaminationLevel
+    estimated_cleaning_time_minutes: number
+    overall_recommendation: string
   }
   summary: string[]
   detections: Detection[]

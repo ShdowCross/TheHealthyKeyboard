@@ -75,14 +75,14 @@
 - No size limit: rejected as a memory-risk footgun.
 - Larger upload limit: deferred until the prototype proves it needs higher-resolution images.
 
-## Decision: Keep Mock Response Available
+## Decision: Use Real Backend Analysis Only
 
-**Rationale**: The prototype must be demoable during frontend development and when the AI API key or network is unavailable.
+**Rationale**: The prototype should exercise the actual backend/OpenAI flow so results are not confused with canned sample data.
 
 **Alternatives considered**:
 
-- Backend-only mocks: less useful for frontend demos if backend is down.
-- Removing mocks after AI integration: rejected by source brief.
+- Frontend canned response: removed because it can be mistaken for real analysis.
+- Backend-only fake provider: deferred unless explicitly needed for automated tests.
 
 ## Decision: Make OpenAI Model Configurable
 

@@ -3,6 +3,11 @@ export type ContaminationCategory =
   | 'fibres'
   | 'surface_residue'
   | 'sticky_contamination'
+  | 'foreign_object'
+
+export type DetectionVisibility = 'clear' | 'partial' | 'ambiguous'
+
+export type ContaminationLevel = 'None' | 'Light' | 'Moderate' | 'Heavy'
 
 export interface BoundingBox {
   x: number
@@ -16,8 +21,10 @@ export interface Detection {
   category: ContaminationCategory
   confidence: number
   severity: 1 | 2 | 3 | 4
+  visibility: DetectionVisibility
   cleaning_method: string
-  description: string
+  reason: string
+  evidence: string
   bounding_box: BoundingBox
 }
 
@@ -34,6 +41,11 @@ export interface AnalysisResponse {
     coverage_percent: number
     bounding_box: BoundingBox
   }
+  assessment: {
+    contamination_level: ContaminationLevel
+    estimated_cleaning_time_minutes: number
+    overall_recommendation: string
+  }
   summary: string[]
   detections: Detection[]
 }
@@ -43,6 +55,7 @@ export const categoryWeights: Record<ContaminationCategory, number> = {
   fibres: 2,
   surface_residue: 3,
   sticky_contamination: 4,
+  foreign_object: 2,
 }
 
 export const categoryLabels: Record<ContaminationCategory, string> = {
@@ -50,6 +63,7 @@ export const categoryLabels: Record<ContaminationCategory, string> = {
   fibres: 'Fibres',
   surface_residue: 'Surface residue',
   sticky_contamination: 'Sticky contamination',
+  foreign_object: 'Foreign object',
 }
 
 export function calculateHealthScore(detections: Detection[]): number {

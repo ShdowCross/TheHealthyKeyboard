@@ -21,11 +21,11 @@
 
 ## Phase 2: Foundational
 
-**Purpose**: Core state, validation, mock data, and API plumbing required by all stories.
+**Purpose**: Core state, validation, and API plumbing required by all stories.
 
 - [x] T008 Implement frontend app state machine for `landing`, `preview`, `analyzing`, `results`, and `error` in `frontend/src/App.vue`.
 - [x] T009 Implement fixed category weights, health score formula, and health label mapping in `frontend/src/types/analysis.ts` or a colocated utility.
-- [x] T010 [P] Add a mock `AnalysisResponse` in `frontend/src/services/analysisApi.ts`.
+- [x] T010 [P] Implement frontend analysis API service in `frontend/src/services/analysisApi.ts`.
 - [x] T011 [P] Implement backend prompt text from root `prompt.md` in `backend/src/prompt.ts`.
 - [x] T012 Implement `AnalysisResponse` JSON Schema and matching Zod schema in `backend/src/schema.ts`.
 - [x] T013 Implement backend response validation for normalized boxes, categories, severity, image quality, keyboard detection, and detections in `backend/src/analyze.ts`.
@@ -53,20 +53,20 @@
 
 ---
 
-## Phase 4: User Story 2 - Demonstrate Analysis With Mock Data (Priority: P1)
+## Phase 4: User Story 2 - Render Backend Analysis Results (Priority: P1)
 
-**Goal**: User can see a complete annotated report using mock analysis.
+**Goal**: User can see a complete annotated report using backend/OpenAI analysis.
 
-**Independent Test**: Upload an image, run mock analysis, and verify overlays, score, grade, summaries, counts, cleaning methods, and reset.
+**Independent Test**: Upload an image, run backend analysis, and verify overlays, score, grade, summaries, counts, cleaning methods, and reset.
 
 - [x] T022 [US2] Implement `frontend/src/components/AnalysisLoader.vue`.
 - [x] T023 [US2] Implement `frontend/src/components/DetectionOverlay.vue` using percentage-positioned HTML boxes.
 - [x] T024 [US2] Implement `frontend/src/components/HealthScore.vue`.
 - [x] T025 [US2] Implement `frontend/src/components/DetectionSummary.vue` with category counts and cleaning methods.
 - [x] T026 [US2] Implement `frontend/src/components/ResultsPanel.vue`.
-- [x] T027 [US2] Wire mock analysis execution through `VITE_USE_MOCK_ANALYSIS=true` in `frontend/src/services/analysisApi.ts`.
+- [x] T027 [US2] Wire analysis execution through the backend in `frontend/src/services/analysisApi.ts`.
 - [x] T028 [US2] Wire results rendering and scan-another reset in `frontend/src/App.vue`.
-- [ ] T029 [US2] Add UI tests or Playwright smoke test for mock analysis happy path.
+- [ ] T029 [US2] Add UI tests or Playwright smoke test for backend analysis happy path.
 
 **Checkpoint**: Full prototype is demoable without AI API.
 
@@ -98,7 +98,7 @@
 
 **Goal**: User sees clear error feedback for unusable images and missing keyboard detections.
 
-**Independent Test**: Use mock or backend responses with unusable image and keyboard-not-detected states.
+**Independent Test**: Use backend responses with unusable image and keyboard-not-detected states.
 
 - [x] T041 [US4] Map `image_quality.usable: false` to error state in `frontend/src/App.vue`.
 - [x] T042 [US4] Map `keyboard.detected: false` to error state in `frontend/src/App.vue`.
@@ -127,7 +127,7 @@
 - Foundational tasks T008-T015 block all user stories.
 - US1 and US2 are both P1; implement US1 first because US2 needs a selected image.
 - US3 depends on the frontend result contract from US2 and backend validation from Phase 2.
-- US4 can be implemented after US2 mock paths exist.
+- US4 can be implemented after backend analysis paths exist.
 - Polish follows all desired user stories.
 
 ## MVP First
@@ -136,5 +136,5 @@
 2. Complete Phase 2.
 3. Complete US1.
 4. Complete US2.
-5. Stop and demo the full mocked product experience.
-6. Add backend and real AI integration.
+5. Demo the full backend/OpenAI product experience.
+6. Add deeper backend and UI test coverage.

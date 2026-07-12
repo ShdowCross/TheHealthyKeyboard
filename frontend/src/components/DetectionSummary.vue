@@ -15,6 +15,7 @@ const categories: ContaminationCategory[] = [
   'fibres',
   'surface_residue',
   'sticky_contamination',
+  'foreign_object',
 ]
 
 const counts = computed(() =>
@@ -49,6 +50,18 @@ const cleaningMethods = computed(() =>
           {{ method }}
         </li>
         <li v-if="cleaningMethods.length === 0" class="text-moss">No cleaning action needed from this scan.</li>
+      </ul>
+    </section>
+
+    <section class="rounded-md border border-mint bg-white p-5">
+      <p class="text-sm font-semibold uppercase tracking-wide text-moss">Evidence</p>
+      <ul class="mt-4 grid gap-3 text-sm text-ink">
+        <li v-for="detection in detections" :key="detection.id" class="rounded-md bg-mint/50 p-3">
+          <p class="font-semibold">{{ categoryLabels[detection.category] }} · {{ detection.visibility }}</p>
+          <p class="mt-1">{{ detection.reason }}</p>
+          <p class="mt-1 text-moss">{{ detection.evidence }}</p>
+        </li>
+        <li v-if="detections.length === 0" class="text-moss">No confident visible contamination was detected.</li>
       </ul>
     </section>
   </div>

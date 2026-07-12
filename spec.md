@@ -643,16 +643,16 @@ Implement in this order:
 
 1. Upload an image
 2. Preview the image
-3. Render a mocked analysis response
+3. Send the image through the local backend
 4. Draw normalized keyboard and contamination boxes
 5. Display the calculated health score
 6. Display recommendations and summary
-7. Connect the Express backend
-8. Connect the real multimodal AI API
+7. Connect the real multimodal AI API
+8. Add a frontend debug panel for validated AI output
 9. Add error handling
 10. Apply final visual polish
 
-The mocked response must remain available during development so the frontend can still be demonstrated if the AI API fails.
+The app should use the backend/OpenAI analysis path only; do not keep a canned sample analysis response in the product flow.
 
 ---
 

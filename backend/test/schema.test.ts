@@ -19,6 +19,11 @@ const validResponse = {
       height: 0.5,
     },
   },
+  assessment: {
+    contamination_level: 'Light',
+    estimated_cleaning_time_minutes: 3,
+    overall_recommendation: 'Use compressed air and a soft brush on visible debris.',
+  },
   summary: ['Light debris visible.'],
   detections: [
     {
@@ -26,8 +31,10 @@ const validResponse = {
       category: 'loose_debris',
       confidence: 0.8,
       severity: 2,
+      visibility: 'clear',
       cleaning_method: 'Compressed air or soft brush',
-      description: 'Small crumbs between keys.',
+      reason: 'Loose debris detected.',
+      evidence: 'Small crumbs are visible between keys.',
       bounding_box: {
         x: 0.2,
         y: 0.2,
@@ -56,5 +63,22 @@ describe('analysisResponseSchema', () => {
     response.keyboard.detected = false
 
     expect(analysisResponseSchema.safeParse(response).success).toBe(false)
+  })
+
+  it('accepts low confidence detections as informational output', () => {
+    const response = structuredClone(validResponse)
+    response.detections[0].confidence = 0.25
+
+    expect(analysisResponseSchema.safeParse(response).success).toBe(true)
+  })
+
+  it('accepts the foreign object category', () => {
+    const response = structuredClone(validResponse)
+    response.detections[0].category = 'foreign_object'
+    response.detections[0].reason = 'Foreign object detected.'
+    response.detections[0].evidence = 'A small paper fragment is visible on the keyboard.'
+    response.detections[0].cleaning_method = 'Manual removal'
+
+    expect(analysisResponseSchema.safeParse(response).success).toBe(true)
   })
 })

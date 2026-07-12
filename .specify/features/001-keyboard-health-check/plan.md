@@ -5,7 +5,7 @@
 
 ## Summary
 
-Build a localhost-only Vue 3 + Express TypeScript prototype that lets a user upload or capture a keyboard photo, preview it, analyze it through mock data or a local backend calling OpenAI's Responses API, and view normalized keyboard/contamination overlays with a frontend-calculated health score and cleaning recommendations.
+Build a localhost-only Vue 3 + Express TypeScript prototype that lets a user upload or capture a keyboard photo, preview it, analyze it through a local backend calling OpenAI's Responses API, and view normalized keyboard/contamination overlays with a frontend-calculated health score and cleaning recommendations.
 
 ## Technical Context
 
@@ -25,7 +25,7 @@ Build a localhost-only Vue 3 + Express TypeScript prototype that lets a user upl
 - No persistent user data: PASS
 - OpenAI as structured vision relay: PASS
 - Minimal Vue and Express: PASS
-- Demonstrable before real AI: PASS
+- Real backend/OpenAI analysis only: PASS
 - Visual proof over dashboards: PASS
 
 No complexity violations.
@@ -101,7 +101,7 @@ See [data-model.md](./data-model.md), [contracts/openapi.yaml](./contracts/opena
 
 - Use `URL.createObjectURL` for local preview and revoke old object URLs when replacing/resetting images.
 - Implement `categoryWeights`, score calculation, and health labels in a small typed frontend utility or component-local helper.
-- Keep mock analysis in frontend service code behind `VITE_USE_MOCK_ANALYSIS=true`, while preserving a real backend path.
+- Do not keep a frontend canned analysis mode; `frontend/src/services/analysisApi.ts` should always call the local backend.
 - Prefer a Vite dev proxy from `/api` to `http://localhost:3000`; if not using the proxy, enable strict CORS for `http://localhost:5173`.
 - Configure Multer memory storage with MIME filtering and a default 10 MB file size limit.
 - Store the full AI prompt in `backend/src/prompt.ts`, based on root `prompt.md`.

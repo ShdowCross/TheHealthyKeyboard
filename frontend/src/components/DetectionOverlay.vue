@@ -11,6 +11,11 @@ const colors = {
   fibres: 'border-moss bg-moss/20 text-ink',
   surface_residue: 'border-clay bg-clay/20 text-ink',
   sticky_contamination: 'border-red-600 bg-red-600/20 text-ink',
+  foreign_object: 'border-sky-700 bg-sky-500/20 text-ink',
+}
+
+function confidenceLabel(confidence: number): string {
+  return `${Math.round(confidence * 100)}%`
 }
 </script>
 
@@ -46,7 +51,7 @@ const colors = {
         }"
       >
         <span class="absolute left-0 top-0 max-w-full truncate rounded-br-sm bg-white/90 px-2 py-1 text-xs font-semibold">
-          {{ categoryLabels[detection.category] }}
+          {{ categoryLabels[detection.category] }} · {{ confidenceLabel(detection.confidence) }}
         </span>
       </div>
     </div>

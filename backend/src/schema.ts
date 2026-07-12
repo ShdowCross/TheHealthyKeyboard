@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-const boundingBoxSchema = z
+export const boundingBoxSchema = z
   .object({
     x: z.number().min(0).max(1),
     y: z.number().min(0).max(1),
@@ -39,6 +39,11 @@ export const analysisResponseSchema = z
       coverage_percent: z.number().min(0).max(100),
       bounding_box: boundingBoxSchema,
     }),
+    assessment: z.object({
+      contamination_level: z.enum(['None', 'Light', 'Moderate', 'Heavy']),
+      estimated_cleaning_time_minutes: z.number().int().min(0),
+      overall_recommendation: z.string(),
+    }),
     summary: z.array(z.string()),
     detections: z.array(
       z.object({
@@ -48,11 +53,14 @@ export const analysisResponseSchema = z
           'fibres',
           'surface_residue',
           'sticky_contamination',
+          'foreign_object',
         ]),
         confidence: z.number().min(0).max(1),
         severity: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4)]),
+        visibility: z.enum(['clear', 'partial', 'ambiguous']),
         cleaning_method: z.string().min(1),
-        description: z.string().min(1),
+        reason: z.string().min(1),
+        evidence: z.string().min(1),
         bounding_box: boundingBoxSchema,
       }),
     ),
@@ -76,13 +84,29 @@ export const analysisResponseSchema = z
         })
       }
       ids.add(detection.id)
+
+      const keyboard = analysis.keyboard.bounding_box
+      const box = detection.bounding_box
+      const outsideKeyboard =
+        box.x < keyboard.x ||
+        box.y < keyboard.y ||
+        box.x + box.width > keyboard.x + keyboard.width ||
+        box.y + box.height > keyboard.y + keyboard.height
+
+      if (analysis.keyboard.detected && outsideKeyboard) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: 'detection bounding boxes must remain inside the keyboard bounding box',
+          path: ['detections', index, 'bounding_box'],
+        })
+      }
     })
   })
 
 export const analysisJsonSchema = {
   type: 'object',
   additionalProperties: false,
-  required: ['image_quality', 'keyboard', 'summary', 'detections'],
+  required: ['image_quality', 'keyboard', 'assessment', 'summary', 'detections'],
   properties: {
     image_quality: {
       type: 'object',
@@ -106,6 +130,26 @@ export const analysisJsonSchema = {
         bounding_box: { $ref: '#/$defs/BoundingBox' },
       },
     },
+    assessment: {
+      type: 'object',
+      additionalProperties: false,
+      required: [
+        'contamination_level',
+        'estimated_cleaning_time_minutes',
+        'overall_recommendation',
+      ],
+      properties: {
+        contamination_level: {
+          type: 'string',
+          enum: ['None', 'Light', 'Moderate', 'Heavy'],
+        },
+        estimated_cleaning_time_minutes: {
+          type: 'integer',
+          minimum: 0,
+        },
+        overall_recommendation: { type: 'string' },
+      },
+    },
     summary: {
       type: 'array',
       items: { type: 'string' },
@@ -120,20 +164,30 @@ export const analysisJsonSchema = {
           'category',
           'confidence',
           'severity',
+          'visibility',
           'cleaning_method',
-          'description',
+          'reason',
+          'evidence',
           'bounding_box',
         ],
         properties: {
           id: { type: 'string' },
           category: {
             type: 'string',
-            enum: ['loose_debris', 'fibres', 'surface_residue', 'sticky_contamination'],
+            enum: [
+              'loose_debris',
+              'fibres',
+              'surface_residue',
+              'sticky_contamination',
+              'foreign_object',
+            ],
           },
           confidence: { type: 'number', minimum: 0, maximum: 1 },
           severity: { type: 'integer', enum: [1, 2, 3, 4] },
+          visibility: { type: 'string', enum: ['clear', 'partial', 'ambiguous'] },
           cleaning_method: { type: 'string' },
-          description: { type: 'string' },
+          reason: { type: 'string' },
+          evidence: { type: 'string' },
           bounding_box: { $ref: '#/$defs/BoundingBox' },
         },
       },

@@ -20,6 +20,7 @@ const emit = defineEmits<{
 
 const score = computed(() => calculateHealthScore(props.analysis.detections))
 const label = computed(() => getHealthLabel(score.value))
+const formattedResponse = computed(() => JSON.stringify(props.analysis, null, 2))
 </script>
 
 <template>
@@ -30,6 +31,21 @@ const label = computed(() => getHealthLabel(score.value))
       <HealthScore :score="score" :label="label" />
 
       <section class="rounded-md border border-mint bg-white p-5">
+        <p class="text-sm font-semibold uppercase tracking-wide text-moss">Assessment</p>
+        <div class="mt-4 grid gap-3 text-sm text-ink">
+          <p>
+            <span class="font-semibold">Level:</span>
+            {{ analysis.assessment.contamination_level }}
+          </p>
+          <p>
+            <span class="font-semibold">Estimated cleaning:</span>
+            {{ analysis.assessment.estimated_cleaning_time_minutes }} min
+          </p>
+          <p class="text-moss">{{ analysis.assessment.overall_recommendation }}</p>
+        </div>
+      </section>
+
+      <section class="rounded-md border border-mint bg-white p-5">
         <p class="text-sm font-semibold uppercase tracking-wide text-moss">Summary</p>
         <ul class="mt-4 grid gap-2 text-sm text-ink">
           <li v-for="line in analysis.summary" :key="line">{{ line }}</li>
@@ -38,6 +54,11 @@ const label = computed(() => getHealthLabel(score.value))
       </section>
 
       <DetectionSummary :detections="analysis.detections" />
+
+      <section class="rounded-md border border-mint bg-white p-5">
+        <p class="text-sm font-semibold uppercase tracking-wide text-moss">OpenAI response</p>
+        <pre class="mt-4 max-h-96 overflow-auto rounded-md bg-ink p-4 text-xs leading-relaxed text-mint">{{ formattedResponse }}</pre>
+      </section>
 
       <button class="rounded-md bg-ink px-4 py-3 font-semibold text-white hover:bg-moss" @click="emit('reset')">
         Scan another keyboard

@@ -67,9 +67,9 @@ Expected:
 1. Open `http://localhost:5173`.
 2. Upload or capture a keyboard image.
 3. Confirm the preview displays the selected image.
-4. Analyze with mock data if backend or API key is unavailable.
+4. Confirm the backend is running with `OPENAI_API_KEY` configured.
 5. Confirm results show image overlays, health score, health grade, summary, category counts, and cleaning methods.
-6. Analyze with backend enabled.
+6. Analyze through the backend/OpenAI path.
 7. Confirm the frontend posts multipart field `image` to `POST http://localhost:3000/api/analyze`.
 8. Select scan another keyboard and confirm the app resets.
 

@@ -3,8 +3,8 @@ import { Router as createRouter } from 'express'
 import multer from 'multer'
 import OpenAI from 'openai'
 import { keyboardHealthPrompt } from './prompt.js'
-import { analysisJsonSchema, analysisResponseSchema } from './schema.js'
-import type { AnalysisResponse, AppConfig } from './types.js'
+import { analysisJsonSchema, analysisResponseSchema, boundingBoxSchema } from './schema.js'
+import type { AnalysisResponse, AppConfig, BoundingBox } from './types.js'
 
 const supportedMimeTypes = new Set(['image/jpeg', 'image/png', 'image/webp'])
 
@@ -27,6 +27,33 @@ function apiError(status: number, code: string, message: string): ApiError {
 
 function imageToDataUrl(file: Express.Multer.File): string {
   return `data:${file.mimetype};base64,${file.buffer.toString('base64')}`
+}
+
+function parseKeyboardBox(value: unknown): BoundingBox | null {
+  if (typeof value !== 'string' || value.length === 0) {
+    return null
+  }
+
+  try {
+    const parsed = JSON.parse(value)
+    const result = boundingBoxSchema.safeParse(parsed)
+    return result.success ? result.data : null
+  } catch {
+    return null
+  }
+}
+
+function buildPrompt(keyboardBox: BoundingBox | null): string {
+  if (!keyboardBox) {
+    return keyboardHealthPrompt
+  }
+
+  return `${keyboardHealthPrompt}
+
+The user adjusted the visible keyboard boundary before analysis. Treat this normalized box as strong guidance for the keyboard location:
+${JSON.stringify(keyboardBox)}
+
+Still verify image usability and keyboard detection. If the selected box does not contain a keyboard, set keyboard.detected to false and explain the issue.`
 }
 
 function parseOpenAIJson(text: string): AnalysisResponse {
@@ -93,6 +120,8 @@ export function createAnalyzeRouter({ config, openai }: AnalyzeDependencies): Ro
           throw apiError(400, 'missing_image', 'Please attach an image in the multipart field named image.')
         }
 
+        const keyboardBox = parseKeyboardBox(request.body.keyboard_box)
+
         const result = await client.responses.create(
           {
             model: config.openaiModel,
@@ -102,7 +131,7 @@ export function createAnalyzeRouter({ config, openai }: AnalyzeDependencies): Ro
                 content: [
                   {
                     type: 'input_text',
-                    text: keyboardHealthPrompt,
+                    text: buildPrompt(keyboardBox),
                   },
                   {
                     type: 'input_image',
