@@ -1,0 +1,17 @@
+{
+  "name": "keyboard-health-check",
+  "private": true,
+  "scripts": {
+    "dev": "npm run dev --workspace frontend",
+    "dev:mock": "npm run dev:mock --workspace frontend",
+    "dev:frontend": "npm run dev --workspace frontend",
+    "dev:backend": "npm run dev --workspace backend",
+    "test": "npm run test --workspaces --if-present",
+    "build": "npm run build --workspaces --if-present",
+    "audit:deps": "npm audit --workspaces"
+  },
+  "workspaces": [
+    "frontend",
+    "backend"
+  ]
+}

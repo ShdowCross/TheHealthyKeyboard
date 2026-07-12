@@ -1,0 +1,141 @@
+<script setup lang="ts">
+import { computed, onBeforeUnmount, ref } from 'vue'
+import AnalysisLoader from './components/AnalysisLoader.vue'
+import CaptureGuide from './components/CaptureGuide.vue'
+import ImagePreview from './components/ImagePreview.vue'
+import ImageUploader from './components/ImageUploader.vue'
+import ResultsPanel from './components/ResultsPanel.vue'
+import { analyzeImage } from './services/analysisApi'
+import type { AnalysisResponse } from './types/analysis'
+
+type AppState = 'landing' | 'preview' | 'analyzing' | 'results' | 'error'
+
+const supportedTypes = ['image/jpeg', 'image/png', 'image/webp']
+
+const state = ref<AppState>('landing')
+const selectedFile = ref<File | null>(null)
+const imageUrl = ref<string | null>(null)
+const analysis = ref<AnalysisResponse | null>(null)
+const errorMessage = ref('')
+
+const canShowResults = computed(
+  () => state.value === 'results' && imageUrl.value && analysis.value,
+)
+
+function clearObjectUrl() {
+  if (imageUrl.value) {
+    URL.revokeObjectURL(imageUrl.value)
+  }
+  imageUrl.value = null
+}
+
+function selectImage(file: File) {
+  if (!supportedTypes.includes(file.type)) {
+    selectedFile.value = null
+    analysis.value = null
+    clearObjectUrl()
+    errorMessage.value = 'Please choose a JPEG, PNG, or WebP keyboard photo.'
+    state.value = 'error'
+    return
+  }
+
+  clearObjectUrl()
+  selectedFile.value = file
+  analysis.value = null
+  errorMessage.value = ''
+  imageUrl.value = URL.createObjectURL(file)
+  state.value = 'preview'
+}
+
+async function runAnalysis() {
+  if (!selectedFile.value) return
+
+  state.value = 'analyzing'
+  errorMessage.value = ''
+
+  try {
+    const result = await analyzeImage(selectedFile.value)
+
+    if (!result.image_quality.usable) {
+      throw new Error(result.image_quality.notes || 'The image is not usable for analysis.')
+    }
+
+    if (!result.keyboard.detected) {
+      throw new Error(result.image_quality.notes || 'No keyboard was detected in the image.')
+    }
+
+    analysis.value = result
+    state.value = 'results'
+  } catch (error) {
+    errorMessage.value =
+      error instanceof Error ? error.message : 'The keyboard analysis could not be completed.'
+    state.value = 'error'
+  }
+}
+
+function reset() {
+  selectedFile.value = null
+  analysis.value = null
+  errorMessage.value = ''
+  clearObjectUrl()
+  state.value = 'landing'
+}
+
+onBeforeUnmount(clearObjectUrl)
+</script>
+
+<template>
+  <main class="min-h-screen bg-[#f5f7f2] px-4 py-6 sm:px-6 lg:px-8">
+    <div class="mx-auto grid max-w-7xl gap-6">
+      <header class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p class="text-sm font-bold uppercase tracking-wide text-clay">Local prototype</p>
+          <h1 class="mt-2 text-4xl font-black text-ink sm:text-5xl">Keyboard Health Check</h1>
+        </div>
+        <p class="max-w-md text-sm text-moss">
+          Upload or capture a keyboard photo, then review visible contamination with
+          normalized overlays and a frontend-calculated health score.
+        </p>
+      </header>
+
+      <template v-if="state === 'landing'">
+        <ImageUploader @selected="selectImage" />
+        <CaptureGuide />
+      </template>
+
+      <ImagePreview
+        v-else-if="state === 'preview' && imageUrl && selectedFile"
+        :image-url="imageUrl"
+        :filename="selectedFile.name"
+        @analyze="runAnalysis"
+        @replace="reset"
+      />
+
+      <AnalysisLoader v-else-if="state === 'analyzing'" />
+
+      <ResultsPanel
+        v-else-if="canShowResults"
+        :image-url="imageUrl!"
+        :analysis="analysis!"
+        @reset="reset"
+      />
+
+      <section v-else class="rounded-md border border-clay/40 bg-white p-6">
+        <p class="text-sm font-semibold uppercase tracking-wide text-clay">Try again</p>
+        <h2 class="mt-2 text-2xl font-bold text-ink">{{ errorMessage }}</h2>
+        <div class="mt-5 flex flex-col gap-3 sm:flex-row">
+          <button class="rounded-md bg-ink px-4 py-3 font-semibold text-white hover:bg-moss" @click="reset">
+            Start over
+          </button>
+          <button
+            v-if="selectedFile"
+            class="rounded-md border border-moss px-4 py-3 font-semibold text-ink hover:bg-mint"
+            @click="state = 'preview'"
+          >
+            Back to preview
+          </button>
+        </div>
+      </section>
+    </div>
+  </main>
+</template>
