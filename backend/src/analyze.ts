@@ -4,6 +4,7 @@ import multer from 'multer'
 import OpenAI from 'openai'
 import { keyboardHealthPrompt } from './prompt.js'
 import { analysisJsonSchema, analysisResponseSchema, boundingBoxSchema } from './schema.js'
+import { createInspectionImages, inspectionImageManifest } from './tiles.js'
 import type { AnalysisResponse, AppConfig, BoundingBox } from './types.js'
 
 const supportedMimeTypes = new Set(['image/jpeg', 'image/png', 'image/webp'])
@@ -16,17 +17,15 @@ interface AnalyzeDependencies {
 interface ApiError extends Error {
   status?: number
   code?: string
+  details?: unknown
 }
 
-function apiError(status: number, code: string, message: string): ApiError {
+function apiError(status: number, code: string, message: string, details?: unknown): ApiError {
   const error = new Error(message) as ApiError
   error.status = status
   error.code = code
+  error.details = details
   return error
-}
-
-function imageToDataUrl(file: Express.Multer.File): string {
-  return `data:${file.mimetype};base64,${file.buffer.toString('base64')}`
 }
 
 function parseKeyboardBox(value: unknown): BoundingBox | null {
@@ -50,10 +49,33 @@ function buildPrompt(keyboardBox: BoundingBox | null): string {
 
   return `${keyboardHealthPrompt}
 
-The user adjusted the visible keyboard boundary before analysis. Treat this normalized box as strong guidance for the keyboard location:
+The user adjusted the visible keyboard boundary before analysis. The backend has cropped the image to this normalized original-image box:
 ${JSON.stringify(keyboardBox)}
 
-Still verify image usability and keyboard detection. If the selected box does not contain a keyboard, set keyboard.detected to false and explain the issue.`
+You will only receive images cropped from inside this boundary. Do not analyze or mention anything outside the provided crop images.`
+}
+
+function remapBoxFromCrop(box: BoundingBox, keyboardBox: BoundingBox): BoundingBox {
+  return {
+    x: keyboardBox.x + box.x * keyboardBox.width,
+    y: keyboardBox.y + box.y * keyboardBox.height,
+    width: box.width * keyboardBox.width,
+    height: box.height * keyboardBox.height,
+  }
+}
+
+function remapAnalysisFromCrop(analysis: AnalysisResponse, keyboardBox: BoundingBox): AnalysisResponse {
+  return {
+    ...analysis,
+    keyboard: {
+      ...analysis.keyboard,
+      bounding_box: remapBoxFromCrop(analysis.keyboard.bounding_box, keyboardBox),
+    },
+    detections: analysis.detections.map((detection) => ({
+      ...detection,
+      bounding_box: remapBoxFromCrop(detection.bounding_box, keyboardBox),
+    })),
+  }
 }
 
 function parseOpenAIJson(text: string): AnalysisResponse {
@@ -67,7 +89,13 @@ function parseOpenAIJson(text: string): AnalysisResponse {
 
   const result = analysisResponseSchema.safeParse(parsed)
   if (!result.success) {
-    throw apiError(502, 'invalid_ai_response', 'OpenAI returned a response outside the expected contract.')
+    throw apiError(502, 'invalid_ai_response', 'OpenAI returned a response outside the expected contract.', {
+      issues: result.error.issues.map((issue) => ({
+        path: issue.path.join('.'),
+        message: issue.message,
+      })),
+      returned: parsed,
+    })
   }
 
   return result.data
@@ -122,6 +150,20 @@ export function createAnalyzeRouter({ config, openai }: AnalyzeDependencies): Ro
 
         const keyboardBox = parseKeyboardBox(request.body.keyboard_box)
 
+        const inspectionImageSet = await createInspectionImages(request.file, keyboardBox)
+        const prompt = `${buildPrompt(keyboardBox)}
+
+You are receiving only cropped images from inside the selected keyboard boundary:
+${inspectionImageManifest(inspectionImageSet.images)}
+
+Use keyboard_crop for overall context and tile images for fine detail. All returned keyboard.bounding_box and detection bounding_box values must be normalized to the keyboard_crop image coordinate system, where the full keyboard_crop image is x=0, y=0, width=1, height=1. The backend will remap these crop-local coordinates to the original image.`
+
+        const imageInputs = inspectionImageSet.images.map((image) => ({
+          type: 'input_image' as const,
+          image_url: image.imageUrl,
+          detail: 'high' as const,
+        }))
+
         const result = await client.responses.create(
           {
             model: config.openaiModel,
@@ -131,13 +173,9 @@ export function createAnalyzeRouter({ config, openai }: AnalyzeDependencies): Ro
                 content: [
                   {
                     type: 'input_text',
-                    text: buildPrompt(keyboardBox),
+                    text: prompt,
                   },
-                  {
-                    type: 'input_image',
-                    image_url: imageToDataUrl(request.file),
-                    detail: 'high',
-                  },
+                  ...imageInputs,
                 ],
               },
             ],
@@ -160,7 +198,7 @@ export function createAnalyzeRouter({ config, openai }: AnalyzeDependencies): Ro
           throw apiError(502, 'empty_ai_response', 'OpenAI returned an empty response.')
         }
 
-        response.json(parseOpenAIJson(text))
+        response.json(remapAnalysisFromCrop(parseOpenAIJson(text), inspectionImageSet.keyboardBox))
       } catch (error) {
         next(error)
       }
@@ -183,6 +221,7 @@ export function analyzeErrorHandler(error: ApiError, _request: Request, response
     response.status(error.status).json({
       error: error.code ?? 'request_error',
       message: error.message,
+      details: error.details ?? null,
     })
     return
   }

@@ -5,7 +5,7 @@ import CaptureGuide from './components/CaptureGuide.vue'
 import ImagePreview from './components/ImagePreview.vue'
 import ImageUploader from './components/ImageUploader.vue'
 import ResultsPanel from './components/ResultsPanel.vue'
-import { analyzeImage } from './services/analysisApi'
+import { AnalysisApiError, analyzeImage } from './services/analysisApi'
 import type { AnalysisResponse, BoundingBox } from './types/analysis'
 
 type AppState = 'landing' | 'preview' | 'analyzing' | 'results' | 'error'
@@ -17,6 +17,7 @@ const selectedFile = ref<File | null>(null)
 const imageUrl = ref<string | null>(null)
 const analysis = ref<AnalysisResponse | null>(null)
 const errorMessage = ref('')
+const errorReturnValue = ref('')
 const keyboardBox = ref<BoundingBox>({
   x: 0.08,
   y: 0.18,
@@ -42,6 +43,7 @@ function selectImage(file: File) {
     keyboardBox.value = { x: 0.08, y: 0.18, width: 0.84, height: 0.58 }
     clearObjectUrl()
     errorMessage.value = 'Please choose a JPEG, PNG, or WebP keyboard photo.'
+    errorReturnValue.value = ''
     state.value = 'error'
     return
   }
@@ -50,6 +52,7 @@ function selectImage(file: File) {
   selectedFile.value = file
   analysis.value = null
   errorMessage.value = ''
+  errorReturnValue.value = ''
   keyboardBox.value = { x: 0.08, y: 0.18, width: 0.84, height: 0.58 }
   imageUrl.value = URL.createObjectURL(file)
   state.value = 'preview'
@@ -60,6 +63,7 @@ async function runAnalysis() {
 
   state.value = 'analyzing'
   errorMessage.value = ''
+  errorReturnValue.value = ''
 
   try {
     const result = await analyzeImage(selectedFile.value, keyboardBox.value)
@@ -77,6 +81,7 @@ async function runAnalysis() {
   } catch (error) {
     errorMessage.value =
       error instanceof Error ? error.message : 'The keyboard analysis could not be completed.'
+    errorReturnValue.value = error instanceof AnalysisApiError ? error.returnValue : ''
     state.value = 'error'
   }
 }
@@ -85,6 +90,7 @@ function reset() {
   selectedFile.value = null
   analysis.value = null
   errorMessage.value = ''
+  errorReturnValue.value = ''
   keyboardBox.value = { x: 0.08, y: 0.18, width: 0.84, height: 0.58 }
   clearObjectUrl()
   state.value = 'landing'
@@ -133,6 +139,10 @@ onBeforeUnmount(clearObjectUrl)
       <section v-else class="rounded-md border border-clay/40 bg-white p-6">
         <p class="text-sm font-semibold uppercase tracking-wide text-clay">Try again</p>
         <h2 class="mt-2 text-2xl font-bold text-ink">{{ errorMessage }}</h2>
+        <section class="mt-5 rounded-md border border-mint bg-white p-5">
+          <p class="text-sm font-semibold uppercase tracking-wide text-moss">Returned value</p>
+          <pre class="mt-4 min-h-32 overflow-auto rounded-md bg-ink p-4 text-xs leading-relaxed text-mint">{{ errorReturnValue }}</pre>
+        </section>
         <div class="mt-5 flex flex-col gap-3 sm:flex-row">
           <button class="rounded-md bg-ink px-4 py-3 font-semibold text-white hover:bg-moss" @click="reset">
             Start over

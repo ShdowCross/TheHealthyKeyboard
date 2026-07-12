@@ -7,6 +7,15 @@ export const boundingBoxSchema = z
     width: z.number().positive().max(1),
     height: z.number().positive().max(1),
   })
+
+const detectionBoundingBoxSchema = boundingBoxSchema.superRefine((box, ctx) => {
+  if (box.width > 0.28 || box.height > 0.22) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      message: 'detection bounding boxes must be tight local regions, not broad keyboard areas',
+    })
+  }
+})
   .superRefine((box, ctx) => {
     if (box.x + box.width > 1) {
       ctx.addIssue({
@@ -61,7 +70,7 @@ export const analysisResponseSchema = z
         cleaning_method: z.string().min(1),
         reason: z.string().min(1),
         evidence: z.string().min(1),
-        bounding_box: boundingBoxSchema,
+        bounding_box: detectionBoundingBoxSchema,
       }),
     ),
   })
@@ -188,7 +197,7 @@ export const analysisJsonSchema = {
           cleaning_method: { type: 'string' },
           reason: { type: 'string' },
           evidence: { type: 'string' },
-          bounding_box: { $ref: '#/$defs/BoundingBox' },
+          bounding_box: { $ref: '#/$defs/DetectionBoundingBox' },
         },
       },
     },
@@ -203,6 +212,17 @@ export const analysisJsonSchema = {
         y: { type: 'number', minimum: 0, maximum: 1 },
         width: { type: 'number', exclusiveMinimum: 0, maximum: 1 },
         height: { type: 'number', exclusiveMinimum: 0, maximum: 1 },
+      },
+    },
+    DetectionBoundingBox: {
+      type: 'object',
+      additionalProperties: false,
+      required: ['x', 'y', 'width', 'height'],
+      properties: {
+        x: { type: 'number', minimum: 0, maximum: 1 },
+        y: { type: 'number', minimum: 0, maximum: 1 },
+        width: { type: 'number', exclusiveMinimum: 0, maximum: 0.28 },
+        height: { type: 'number', exclusiveMinimum: 0, maximum: 0.22 },
       },
     },
   },

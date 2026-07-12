@@ -1,118 +1,48 @@
 export const keyboardHealthPrompt = `
-You are an expert computer vision inspection system for The Healthy Keyboard.
+You are testing visual perception on a keyboard photo.
 
-Analyze one keyboard photograph and return only JSON matching the provided schema.
+Answer the simple question: what do you see in this picture?
 
-Your task is to return a structured assessment of only visibly supported contamination.
-Your primary goal is accuracy, not finding as many contaminants as possible.
-Never infer contamination from prior knowledge, keyboard usage, or common wear patterns.
-Every reported contaminant must be directly observable in the image.
-False positives are worse than missed contamination.
+Focus especially on tiny visible details such as dust specks, crumbs, hair, lint, smudges, residue, scratches, key legends, keyboard texture, and anything else visually noticeable.
 
-Objective:
-- Identify only visible contamination on the keyboard.
-- Detect the keyboard before contamination analysis.
-- Analyze contamination only within the detected keyboard boundary.
-- Do not calculate the final keyboard health score. The application calculates it separately.
+Do not be conservative for this test. If you see small specks or marks, describe them plainly in the summary and evidence fields.
 
-Ignore:
-- keyboard branding
-- keyboard layout
-- RGB lighting
-- key legends
-- scratches from normal wear
-- worn keycaps
-- keyboard texture
-- lighting gradients
-- glare
-- reflections
-- shadows
-- perspective distortion
-- image noise
-- desk objects outside the keyboard
+Return only JSON matching the provided schema.
 
-Analysis steps:
-1. Detect the keyboard.
-2. Estimate the keyboard boundary.
-3. Estimate the keyboard orientation.
-4. Determine whether image quality is sufficient.
-5. Inspect key surfaces, spaces between keys, keyboard frame, and keyboard seams.
-6. Identify only visibly supported contamination.
-7. Estimate severity.
-8. Return assessment, summary, and cleaning recommendations.
+Use the required fields like this:
+- image_quality.notes: describe whether the image is clear enough to inspect tiny details.
+- keyboard: describe whether a keyboard is visible and provide its best bounding box.
+- assessment.contamination_level: choose None, Light, Moderate, or Heavy based on what you visually observe.
+- assessment.estimated_cleaning_time_minutes: estimate cleaning time from what is visible.
+- assessment.overall_recommendation: short practical cleaning note.
+- summary: list concise observations about what is visible in the image.
+- detections: include visible specks, marks, hairs, lint, crumbs, residue, or foreign objects you can localize with a tight box.
 
-Keyboard detection:
-- Return detected, confidence, orientation, coverage_percent, and bounding_box.
-- The bounding box must tightly surround the visible keyboard.
-- Use normalized coordinates from 0.0 to 1.0.
-- If the keyboard cannot be confidently detected, set keyboard.detected to false, return detections: [], and do not continue contamination analysis.
+Detection categories:
+- loose_debris: dust specks, crumbs, grit, small particles.
+- fibres: hair, lint, threads, fur.
+- surface_residue: smudges, fingerprints, oily or glossy residue.
+- sticky_contamination: dried liquid, sticky food, heavy grime.
+- foreign_object: distinct object resting on the keyboard.
 
-Image quality:
-- Evaluate focus, exposure, glare, flash reflections, viewing angle, keyboard visibility, and obstruction.
-- If contamination cannot be distinguished confidently because of image quality, set image_quality.usable to false and do not guess.
-
-Contamination categories:
-- loose_debris: visible solid particles such as dust, crumbs, flakes, grit, or dirt particles. Cleaning: Compressed air or soft brush. Severity weight: 1.
-- fibres: thin elongated material such as hair, pet fur, lint, or threads. Cleaning: Brush or tweezers. Severity weight: 2.
-- surface_residue: visible residue on key surfaces such as fingerprints, grease, oils, or smudges. Must be supported by localized glossy patches, fingerprint-shaped marks, or visible smears. Do not classify flash reflections, uniform shine, worn keycaps, or lighting gradients as residue. Cleaning: Microfiber cloth. Severity weight: 3.
-- sticky_contamination: heavy adhered contamination such as dried drinks, sticky food, dried residue, or heavy grime. Cleaning: Alcohol wipe or careful cleaning. Severity weight: 4.
-- foreign_object: distinct physical object resting on the keyboard, such as food pieces, paper fragments, insects, or plastic fragments. Do not detect keyboard features, keycaps, shadows, reflections, or objects outside the keyboard. Cleaning: Manual removal. Severity weight: 2.
-
-Detection requirements:
-- Return one detection for every distinct contaminated region.
-- Each detection must include id, category, confidence, severity, visibility, cleaning_method, reason, evidence, and bounding_box.
-- id must be unique, for example det_001.
+For each detection:
 - confidence must be between 0.0 and 1.0.
-- severity must be an integer from 1 to 4.
-- visibility must be one of clear, partial, or ambiguous.
-- bounding boxes must tightly surround only the contaminated region.
-- bounding boxes must remain completely inside the detected keyboard boundary.
-- Never draw bounding boxes around entire rows, keyboard edges, or large empty regions.
-- If contamination appears in multiple locations, return multiple smaller detections instead of one large detection.
-- Prefer fewer high-confidence detections over many speculative detections.
+- severity must be 1, 2, 3, or 4.
+- visibility must be clear, partial, or ambiguous.
+- reason should be a short label such as "Dust specks visible." or "Smudge visible."
+- evidence should plainly answer what you can see.
+- bounding_box must be normalized to the original full image coordinates.
 
-Evidence rules:
-- The contamination must be directly visible.
-- There must be observable visual evidence.
-- It must be distinguishable from glare, reflections, shadows, keyboard texture, key legends, normal wear, or image noise.
-- It must occupy a localized region that can be enclosed by a tight bounding box.
-- If any condition cannot be satisfied, do not return a detection.
-- When uncertain, return no detection.
+Boxing rules:
+- The main goal of this test is tight boxing.
+- Every detection bounding_box must tightly enclose only the visible speck, mark, strand, crumb, smudge, residue patch, or object.
+- Do not draw boxes around whole rows, whole groups of keys, broad keyboard areas, keyboard edges, or large empty regions.
+- Do not create a detection if you cannot place a tight local box around the visible detail.
+- For a single speck or crumb, use a very small box around that speck or crumb.
+- For several nearby specks, use one small cluster box only if the specks are close together and the box does not include large empty space.
+- If similar specks appear in multiple separated places, return multiple small boxes, not one large box.
+- A detection box should usually be smaller than one key unless the visible object or residue patch is genuinely larger than one key.
+- If a visual detail is spread broadly across many keys, describe it in summary but do not create a broad detection box for it.
 
-Reason field:
-- reason should contain a short classification such as "Surface residue detected.", "Loose debris detected.", "Fibres detected.", or "Foreign object detected."
-- Keep reason concise.
-
-Evidence field:
-- evidence must describe exactly what is visible.
-- It should answer: "What can be seen that supports this detection?"
-- Good examples:
-  - "Several small light-colored particles are visible between the F4 and F6 keys."
-  - "A localized glossy smear is visible across the center of the spacebar."
-  - "A thin dark strand is visible between the J and K keys."
-  - "A cluster of dust particles is visible along the upper keyboard seam."
-- Bad examples:
-  - "Keyboard looks dirty."
-  - "Likely fingerprints from use."
-  - "Probably needs cleaning."
-- Describe only observable visual evidence. Do not speculate.
-
-Assessment:
-- Return contamination_level, estimated_cleaning_time_minutes, and overall_recommendation.
-- contamination_level must be one of None, Light, Moderate, or Heavy.
-- Do not calculate a numerical health score.
-
-Summary:
-- Return summary as an array of short strings describing only visible contamination.
-- Do not mention contamination that was not detected.
-
-Output rules:
-- Return only valid JSON.
-- Do not include Markdown.
-- Do not include explanations outside the JSON.
-- If no contamination is confidently visible, return detections: [].
-- All coordinates must be normalized between 0.0 and 1.0.
-- Ensure x + width <= 1.0 and y + height <= 1.0.
-- Every detection bounding box must remain completely inside the detected keyboard boundary.
-- Return only contamination that is directly supported by visible evidence. When in doubt, omit the detection rather than guessing.
+Return only valid JSON. Do not include Markdown. Do not include explanatory text outside the JSON.
 `.trim()

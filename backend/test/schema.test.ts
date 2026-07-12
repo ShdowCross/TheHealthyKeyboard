@@ -81,4 +81,11 @@ describe('analysisResponseSchema', () => {
 
     expect(analysisResponseSchema.safeParse(response).success).toBe(true)
   })
+
+  it('rejects broad detection boxes that cover large keyboard areas', () => {
+    const response = structuredClone(validResponse)
+    response.detections[0].bounding_box.width = 0.4
+
+    expect(analysisResponseSchema.safeParse(response).success).toBe(false)
+  })
 })
